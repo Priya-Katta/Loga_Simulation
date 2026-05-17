@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOGA VIII · Sai Priya Katta</title>
+<meta name="description" content="9-week supply chain simulation. I led procurement and DC allocation. Team finished 1st in division, 2nd of 12 teams.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fbfaf7;
+    --bg-2: #f5f3ec;
+    --bg-card: #ffffff;
+    --bg-card-hover: #f9f7f2;
+    --ink: #0a0a0a;
+    --ink-2: #1f1f1f;
+    --ink-3: #525250;
+    --ink-4: #8a8a87;
+    --ink-5: #b8b5ad;
+    --line: #e8e4d9;
+    --line-2: #d6d1c3;
+    --accent: #0d5a4f;
+    --accent-2: #0a4d3f;
+    --accent-3: #14735f;
+    --accent-soft: #e5efed;
+    --accent-glow: rgba(13,90,79,0.12);
+    --warn: #b8531c;
+    --warn-soft: #f5e5d8;
+    --max: 1080px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 400;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    letter-spacing: -0.01em;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(13,90,79,0.04), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 100%, rgba(13,90,79,0.025), transparent 60%);
+    background-attachment: fixed;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(0,0,0,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,0,0,0.015) 1px, transparent 1px);
+    background-size: 64px 64px;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 0 28px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ---- NAV ---- */
+  nav {
+    position: sticky;
+    top: 0;
+    background: rgba(251,250,247,0.85);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--line);
+    z-index: 50;
+    padding: 14px 0;
+  }
+  .nav-inner { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .brand {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .brand .sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-4);
+    font-weight: 500;
+    margin-left: 4px;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .nav-links a {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-3);
+    text-decoration: none;
+    padding: 7px 13px;
+    border-radius: 6px;
+    transition: color 0.2s, background 0.2s;
+    font-weight: 500;
+  }
+  .nav-links a:hover { color: var(--accent); background: var(--accent-soft); }
+
+  /* ---- ABOVE FOLD ---- */
+  .above-fold {
+    min-height: calc(100vh - 56px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 0 60px;
+  }
+
+  /* PILL BADGE (small kicker label) */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--line-2);
+    border-radius: 100px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-3);
+    margin-bottom: 24px;
+    width: fit-content;
+  }
+  .pill .pill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .pill .pill-num {
+    color: var(--accent);
+    font-weight: 600;
+    margin-right: 2px;
+  }
+
+  /* SECTION PILL - larger, bolder, more visible (for "WHAT I OWNED" etc) */
+  .pill.section-pill {
+    padding: 10px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    border: 1.5px solid var(--accent);
+    background: var(--accent-soft);
+    margin-bottom: 28px;
+    gap: 12px;
+    letter-spacing: 0.08em;
+  }
+  .pill.section-pill .pill-dot {
+    width: 8px;
+    height: 8px;
+    box-shadow: 0 0 0 3px rgba(13,90,79,0.15);
+  }
+  .pill.section-pill .pill-num {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .pill.section-pill > span:last-child {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  /* MAIN SECTION HEADLINE (big, can't be missed) */
+  .section-headline {
+    font-size: clamp(34px, 5vw, 56px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    color: var(--ink);
+    margin-bottom: 18px;
+    max-width: 820px;
+  }
+  .section-headline .accent {
+    color: var(--accent);
+  }
+  .section-lede {
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--ink-3);
+    max-width: 720px;
+    margin-bottom: 40px;
+  }
+  .section-lede strong { color: var(--ink); font-weight: 600; }
+
+  /* HERO TITLE (largest on the page) */
+  h1.hero-title {
+    font-size: clamp(42px, 6.6vw, 78px);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    margin-bottom: 24px;
+    color: var(--ink);
+    max-width: 940px;
+  }
+  h1.hero-title .accent { color: var(--accent); }
+
+  .hero-summary {
+    font-size: 19px;
+    line-height: 1.55;
+    color: var(--ink-3);
+    max-width: 680px;
+    margin-bottom: 56px;
+    font-weight: 400;
+  }
+  .hero-summary strong { color: var(--ink); font-weight: 600; }
+
+  /* HEADLINE STATS (clean, solid color, no gradient) */
+  .headline-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 28px 0;
+    margin-bottom: 32px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.02), 0 4px 12px rgba(0,0,0,0.03);
+  }
+  .stat-card {
+    padding: 0 28px;
+    border-right: 1px solid var(--line);
+  }
+  .stat-card:last-child { border-right: none; }
+  .stat-card .stat-num {
+    font-size: clamp(30px, 4.2vw, 44px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.035em;
+    margin-bottom: 10px;
+    color: var(--ink);
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+  }
+  .stat-card .stat-num .unit {
+    font-size: 0.55em;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .stat-card .stat-num .prefix {
+    font-size: 0.55em;
+    color: var(--ink-4);
+    font-weight: 600;
+    margin-right: 1px;
+  }
+  .stat-card .stat-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-3);
+    line-height: 1.4;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* META (bold section-pill style, 4 pills in a row) */
+  .meta-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+  }
+  .meta-line .item {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: var(--accent-soft);
+    border: 1.5px solid var(--accent);
+    border-radius: 100px;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .meta-line .item:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(13,90,79,0.1);
+  }
+  .meta-line .item .k {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+  }
+  .meta-line .item .v {
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: -0.01em;
+  }
+
+  /* ABOUT THE SIMULATION (collapsible) */
+  .about-sim {
+    margin-top: 56px;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .about-sim:hover { border-color: var(--line-2); }
+  .about-sim.open {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .about-sim-trigger {
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 22px 28px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    font-family: inherit;
+    color: inherit;
+    transition: background 0.2s;
+  }
+  .about-sim-trigger:hover { background: var(--bg-card-hover); }
+  .about-sim.open .about-sim-trigger { background: var(--accent-soft); }
+  .about-sim-trigger .left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .about-sim-trigger .ic {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .about-sim-trigger .label {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .about-sim-trigger .label .sub {
+    color: var(--ink-3);
+    font-weight: 400;
+    margin-left: 8px;
+    font-size: 14px;
+  }
+  .about-sim-trigger .chev {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s, border-color 0.3s, color 0.3s;
+    color: var(--ink-3);
+  }
+  .about-sim.open .about-sim-trigger .chev {
+    transform: rotate(180deg);
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+  .about-sim-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .about-sim.open .about-sim-body { max-height: 600px; }
+  .about-sim-inner {
+    padding: 0 28px 28px;
+    border-top: 1px solid var(--line);
+    padding-top: 24px;
+  }
+  .about-sim-inner p {
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--ink-2);
+    margin-bottom: 20px;
+  }
+  .about-sim-inner p strong { color: var(--ink); font-weight: 600; }
+  .about-facts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 20px;
+  }
+  .about-fact {
+    padding: 18px 20px;
+    border-right: 1px solid var(--line);
+  }
+  .about-fact:last-child { border-right: none; }
+  .about-fact .fact-num {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -0.025em;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .about-fact .fact-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    line-height: 1.3;
+  }
+
+  /* ---- SECTIONS ---- */
+  .section { padding: 100px 0 40px; }
+
+  /* ---- OWNERSHIP CARDS ---- */
+  .ownership-stack {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+  .own-card {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+  }
+  .own-card:hover {
+    border-color: var(--line-2);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+  }
+  .own-card.open {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent), 0 8px 24px rgba(13,90,79,0.08);
+  }
+  .own-trigger {
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 28px;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    color: inherit;
+    transition: background 0.2s;
+  }
+  .own-trigger:hover { background: var(--bg-card-hover); }
+  .own-card.open .own-trigger { background: var(--accent-soft); }
+  .own-trigger .row-1 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .own-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-4);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-weight: 500;
+  }
+  .own-tag .scope {
+    color: var(--accent);
+    margin-left: 8px;
+  }
+  .chevron {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s, border-color 0.3s, color 0.3s;
+    color: var(--ink-3);
+  }
+  .own-card.open .chevron {
+    transform: rotate(180deg);
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+  .own-trigger h3 {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+  .impact-row {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .impact-num {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--accent);
+  }
+  .impact-num .small { font-size: 0.6em; }
+  .impact-desc {
+    font-size: 12px;
+    color: var(--ink-3);
+    line-height: 1.4;
+    flex: 1;
+  }
+
+  .own-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .own-card.open .own-body { max-height: 800px; }
+  .own-body-inner {
+    padding: 0 28px 28px;
+    border-top: 1px solid var(--line);
+    padding-top: 24px;
+  }
+  .own-body-inner .block { margin-bottom: 20px; }
+  .own-body-inner .block:last-child { margin-bottom: 0; }
+  .own-body-inner .block-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-4);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+  .own-body-inner .block-label.problem-label { color: var(--warn); }
+  .own-body-inner .block-label.action-label { color: var(--accent); }
+  .own-body-inner p {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--ink-2);
+  }
+  .own-body-inner p strong { color: var(--ink); font-weight: 600; }
+
+  /* ---- WEEK SLIDER ---- */
+  .slider-card {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 36px 32px 32px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.02), 0 4px 16px rgba(0,0,0,0.03);
+  }
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 28px;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .slider-header h3 {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .slider-week {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .slider-week .num {
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  .metric-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    margin-bottom: 28px;
+  }
+  .metric-block {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .metric-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .metric-top .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .metric-top .value {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    transition: color 0.3s;
+  }
+  .metric-top .value.good { color: var(--accent); }
+  .metric-top .value.warn { color: var(--warn); }
+  .metric-top .value.muted { color: var(--ink-3); }
+
+  .metric-bar {
+    height: 6px;
+    background: var(--bg-2);
+    border-radius: 100px;
+    overflow: hidden;
+    position: relative;
+  }
+  .metric-bar .fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 100px;
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s;
+    width: 0%;
+  }
+  .metric-bar .fill.warn { background: var(--warn); }
+  .metric-bar .fill.muted { background: var(--ink-5); }
+
+  .week-caption {
+    padding: 20px 22px;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    margin-bottom: 28px;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .week-caption.is-mine {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .week-caption .caption-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-4);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .week-caption.is-mine .caption-label { color: var(--accent); }
+  .week-caption .caption-label .my-tag {
+    background: var(--accent);
+    color: white;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 9px;
+    font-weight: 600;
+  }
+  .week-caption .caption-text {
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  .week-caption .caption-text strong { color: var(--ink); font-weight: 600; }
+
+  /* Slider control */
+  .slider-track-wrap {
+    position: relative;
+    padding: 16px 0 8px;
+  }
+  .slider-input {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    background: var(--bg-2);
+    border-radius: 100px;
+    outline: none;
+    cursor: pointer;
+    border: 1px solid var(--line);
+    position: relative;
+    z-index: 2;
+  }
+  .slider-input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    background: var(--accent);
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 0 0 4px var(--accent-glow), 0 2px 8px rgba(0,0,0,0.1);
+    transition: transform 0.2s;
+    border: 2px solid white;
+  }
+  .slider-input::-webkit-slider-thumb:hover { transform: scale(1.15); }
+  .slider-input::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    background: var(--accent);
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid white;
+    box-shadow: 0 0 0 4px var(--accent-glow);
+  }
+  .slider-ticks {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-4);
+    padding: 0 4px;
+  }
+  .slider-ticks span {
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 4px;
+    transition: color 0.2s, background 0.2s;
+  }
+  .slider-ticks span:hover { color: var(--ink); }
+  .slider-ticks span.active { color: var(--accent); background: var(--accent-soft); }
+
+  .data-note {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px dashed var(--line);
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .data-note .data-note-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    font-weight: 700;
+    padding: 4px 8px;
+    background: var(--accent-soft);
+    border-radius: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    line-height: 1.4;
+  }
+  .data-note .data-note-text {
+    font-size: 11px;
+    line-height: 1.55;
+    color: var(--ink-4);
+    font-style: italic;
+  }
+  @media (max-width: 520px) {
+    .data-note { flex-direction: column; gap: 8px; }
+  }
+
+  /* ---- SYSTEMS ---- */
+  .systems-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    margin-top: 8px;
+  }
+  .systems-col { padding: 36px 32px 36px 0; position: relative; }
+  .systems-col + .systems-col {
+    padding-left: 32px;
+    padding-right: 0;
+    border-left: 1px solid var(--line);
+  }
+  .col-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 500;
+    margin-bottom: 16px;
+    padding: 5px 11px;
+    border-radius: 100px;
+  }
+  .col-tag .marker { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .systems-col.before .col-tag { color: var(--warn); background: var(--warn-soft); }
+  .systems-col.after .col-tag { color: var(--accent); background: var(--accent-soft); }
+  .systems-col h3 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    margin-bottom: 16px;
+    color: var(--ink);
+  }
+  .systems-col p {
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--ink-2);
+  }
+  .systems-col p strong { color: var(--ink); font-weight: 600; }
+  .systems-col.after p strong { color: var(--accent); }
+
+  .systems-pull {
+    margin-top: 36px;
+    padding: 28px 32px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(13,90,79,0.15);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 14px 14px 0;
+  }
+  .systems-pull p {
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--ink);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+  .systems-pull p .em {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* ---- FIX ACCORDION ---- */
+  .fix-stack { display: flex; flex-direction: column; gap: 10px; }
+  .fix-item {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .fix-item:hover { border-color: var(--line-2); }
+  .fix-item.open {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .fix-trigger {
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 20px 22px;
+    text-align: left;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 18px;
+    align-items: center;
+    font-family: inherit;
+    color: var(--ink);
+    transition: background 0.2s;
+  }
+  .fix-trigger:hover { background: var(--bg-card-hover); }
+  .fix-item.open .fix-trigger { background: var(--accent-soft); }
+  .fix-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .fix-headline {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+  .fix-plus {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s, background 0.3s, border-color 0.3s, color 0.3s;
+    flex-shrink: 0;
+    color: var(--ink-3);
+    font-size: 16px;
+    font-weight: 400;
+  }
+  .fix-item.open .fix-plus {
+    transform: rotate(45deg);
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+  .fix-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .fix-item.open .fix-body { max-height: 240px; }
+  .fix-body-inner {
+    padding: 0 22px 22px 60px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--ink-2);
+  }
+
+  /* ---- CLOSING ---- */
+  .closing {
+    padding: 100px 0 60px;
+    border-top: 1px solid var(--line);
+    margin-top: 60px;
+    text-align: center;
+  }
+  .closing h3 {
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 32px;
+    color: var(--ink);
+  }
+  .closing-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+  }
+  .btn {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    color: var(--ink);
+    text-decoration: none;
+    border: 1px solid var(--line-2);
+    padding: 13px 24px;
+    border-radius: 100px;
+    transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
+    background: var(--bg-card);
+  }
+  .btn:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .btn.primary {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  .btn.primary:hover { background: var(--accent-3); border-color: var(--accent-3); color: white; }
+
+  footer {
+    padding: 28px 0;
+    border-top: 1px solid var(--line);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-4);
+    text-align: center;
+  }
+
+  /* ---- RESPONSIVE ---- */
+  @media (max-width: 900px) {
+    .headline-stats { grid-template-columns: repeat(2, 1fr); gap: 0; padding: 0; }
+    .stat-card { padding: 20px 18px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .stat-card:nth-child(2) { border-right: none; }
+    .stat-card:nth-child(3), .stat-card:nth-child(4) { border-bottom: none; }
+    .ownership-stack { grid-template-columns: 1fr; }
+    .systems-grid { grid-template-columns: 1fr; }
+    .systems-col { padding: 28px 0; }
+    .systems-col + .systems-col { padding-left: 0; padding-right: 0; border-left: none; border-top: 1px solid var(--line); }
+    .metric-row { grid-template-columns: 1fr; gap: 18px; }
+    .about-facts { grid-template-columns: repeat(2, 1fr); }
+    .about-fact:nth-child(2) { border-right: none; }
+    .about-fact:nth-child(1), .about-fact:nth-child(2) { border-bottom: 1px solid var(--line); }
+  }
+  @media (max-width: 520px) {
+    .container { padding: 0 20px; }
+    .above-fold { padding: 56px 0 40px; }
+    .nav-links { display: none; }
+    .own-trigger { padding: 22px; }
+    .own-body-inner { padding: 0 22px 22px; padding-top: 20px; }
+    .slider-card { padding: 24px 20px 22px; }
+    .meta-line { gap: 14px; font-size: 10px; }
+    .systems-pull { padding: 22px 24px; }
+    .systems-pull p { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container nav-inner">
+    <div class="brand">
+      <span class="dot"></span>
+      <span>Sai Priya Katta</span>
+      <span class="sub">LOGA VIII</span>
+    </div>
+    <div class="nav-links">
+      <a href="#owned">Ownership</a>
+      <a href="#turnaround">Turnaround</a>
+      <a href="#systems">Systems</a>
+      <a href="#fixes">Reflection</a>
+    </div>
+  </div>
+</nav>
+
+<section class="above-fold">
+  <div class="container">
+
+    <div class="pill section-pill">
+      <span class="pill-dot"></span>
+      <span>9-WEEK SUPPLY CHAIN SIMULATION · SPRING 2026</span>
+    </div>
+
+    <h1 class="hero-title">
+      I led procurement and DC allocation on a 9-week simulation. <span class="accent">Team finished 1st in division, 2nd of 12.</span>
+    </h1>
+
+    <p class="hero-summary">
+      <strong>LOGA VIII at Michigan State.</strong> The first two weeks were rough. We over-ordered materials and under-served our largest demand zone. From Week 3 onward, I rebuilt both functions. Here is how the numbers moved.
+    </p>
+
+    <div class="headline-stats">
+      <div class="stat-card">
+        <div class="stat-num"><span>1</span><span class="unit">st</span></div>
+        <div class="stat-label">NFC Western Division</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num"><span>2</span><span class="unit">nd</span></div>
+        <div class="stat-label">Overall, 12-team class</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num"><span class="prefix">$</span><span>10.08</span><span class="unit">M</span></div>
+        <div class="stat-label">YTD Revenue, +13% vs #2</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num"><span>2.1</span><span class="unit">×</span></div>
+        <div class="stat-label">Performance Index vs Hist. Avg</div>
+      </div>
+    </div>
+
+    <div class="meta-line">
+      <div class="item"><span class="k">Role</span><span class="v">Procurement &amp; Allocation Lead</span></div>
+      <div class="item"><span class="k">Team</span><span class="v">Saints Inc.</span></div>
+      <div class="item"><span class="k">Duration</span><span class="v">9 weeks</span></div>
+      <div class="item"><span class="k">Term</span><span class="v">Spring 2026</span></div>
+    </div>
+
+    <div class="about-sim" id="about-sim">
+      <button class="about-sim-trigger" aria-expanded="false">
+        <div class="left">
+          <span class="ic">i</span>
+          <span class="label">About the simulation<span class="sub">What is LOGA?</span></span>
+        </div>
+        <span class="chev">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5l4 4 4-4"/></svg>
+        </span>
+      </button>
+      <div class="about-sim-body">
+        <div class="about-sim-inner">
+          <p>LOGA VIII is a 9-week supply chain simulation run at MSU's Broad College of Business. Twelve teams compete across four divisions, each managing a virtual firm that procures raw materials, manufactures two finished products (<strong>Spartans and Wolverines</strong>), and sells them across <strong>36 markets through three distribution centers</strong>. Each week, teams set pricing, procurement quantities, production schedules, and shipping allocations. The team with the highest performance index (a blend of revenue, market share, and logistics efficiency) wins. My team, <strong>Saints Inc.</strong>, competed in the NFC Western Division.</p>
+          <div class="about-facts">
+            <div class="about-fact">
+              <div class="fact-num">12</div>
+              <div class="fact-label">Teams<br>competing</div>
+            </div>
+            <div class="about-fact">
+              <div class="fact-num">36</div>
+              <div class="fact-label">Markets<br>to serve</div>
+            </div>
+            <div class="about-fact">
+              <div class="fact-num">2</div>
+              <div class="fact-label">Products<br>manufactured</div>
+            </div>
+            <div class="about-fact">
+              <div class="fact-num">9</div>
+              <div class="fact-label">Weeks<br>of decisions</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="owned" class="section">
+  <div class="container">
+
+    <div class="pill section-pill">
+      <span class="pill-dot"></span>
+      <span class="pill-num">01</span>
+      <span>WHAT I OWNED</span>
+    </div>
+
+    <h2 class="section-headline">Two functions. <span class="accent">One inflection point in Week 3.</span></h2>
+    <p class="section-lede">I owned the rebuild of two functions that drove the team's performance turnaround. Tap each card to expand.</p>
+
+    <div class="ownership-stack">
+
+      <div class="own-card">
+        <button class="own-trigger" aria-expanded="false">
+          <div class="row-1">
+            <span class="own-tag">Ownership 01<span class="scope">SCOPE</span></span>
+            <span class="chevron">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5l4 4 4-4"/></svg>
+            </span>
+          </div>
+          <h3>Procurement &amp; material planning</h3>
+          <div class="impact-row">
+            <div class="impact-num">$48K<span class="small">+</span></div>
+            <div class="impact-desc">Cumulative demurrage cleared by Week 6, zero recurring after rebuild</div>
+          </div>
+        </button>
+        <div class="own-body">
+          <div class="own-body-inner">
+            <div class="block">
+              <div class="block-label problem-label">The problem</div>
+              <p>Reflexive procurement in the early weeks pushed warehouse inventory well above the <strong>45K-unit capacity</strong>. Demurrage charges built progressively as over-ordered material kept arriving, <strong>peaking at $18,479 in Week 3 alone</strong> and reaching <strong>$48,356 cumulative by Week 4</strong>. Cost structure was at risk of compounding losses across the remaining weeks.</p>
+            </div>
+            <div class="block">
+              <div class="block-label action-label">What I did</div>
+              <p>Built a <strong>two-week forward planning model</strong> that projected production needs, accounted for system pre-orders in the pipeline, and ordered only the genuine gap. Standardized weekly orders at <strong>20K steel</strong> at the $0.55 volume break and <strong>33K plastic</strong> at the $0.90 break, co-optimized for volume discounts and full-truckload weight windows.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="own-card">
+        <button class="own-trigger" aria-expanded="false">
+          <div class="row-1">
+            <span class="own-tag">Ownership 02<span class="scope">SCOPE</span></span>
+            <span class="chevron">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5l4 4 4-4"/></svg>
+            </span>
+          </div>
+          <h3>DC allocation &amp; inventory distribution</h3>
+          <div class="impact-row">
+            <div class="impact-num">42<span class="small">%</span></div>
+            <div class="impact-desc">Demand share rebalanced to highest-volume DC</div>
+          </div>
+        </button>
+        <div class="own-body">
+          <div class="own-body-inner">
+            <div class="block">
+              <div class="block-label problem-label">The problem</div>
+              <p>Early shipping used uniform allocation across all three DCs. The sales report exposed the cost: <strong>DC 2 served 42% of total demand</strong> but was stocking out in Weeks 2 to 4, while DC 1 (8 markets) sat on idle inventory. Lost revenue in the highest-volume zone, with carrying costs on stock that was not moving.</p>
+            </div>
+            <div class="block">
+              <div class="block-label action-label">What I did</div>
+              <p>Rebuilt allocation to be <strong>demand-proportional</strong>. 2 to 3 rows to DC 2 and DC 3, often zero to DC 1. Standardized shipments at <strong>225 units per truck row (10,125 lbs)</strong>, sitting cleanly inside the 9 to 11K full-truckload window. As seasonal demand climbed in Week 6+, prioritized Spartans (250 to 300 per row) over Wolverines based on margin contribution.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="turnaround" class="section">
+  <div class="container">
+
+    <div class="pill section-pill">
+      <span class="pill-dot"></span>
+      <span class="pill-num">02</span>
+      <span>THE TURNAROUND</span>
+    </div>
+
+    <h2 class="section-headline">Drag through Weeks 1 to 9. <span class="accent">The turnaround starts where I take over in Week 3.</span></h2>
+    <p class="section-lede">Move the slider to see how revenue scaled, market share climbed, and overflow penalties cleared once my Week 3 rebuild took hold.</p>
+
+    <div class="slider-card">
+      <div class="slider-header">
+        <h3 id="week-title">From over-ordered to division leader</h3>
+        <div class="slider-week">Week <span class="num" id="week-num">1</span> / 9</div>
+      </div>
+
+      <div class="metric-row">
+        <div class="metric-block">
+          <div class="metric-top">
+            <span class="label">Market Share</span>
+            <span class="value muted" id="m1-val">~22%</span>
+          </div>
+          <div class="metric-bar"><div class="fill muted" id="m1-fill" style="width:55%"></div></div>
+        </div>
+        <div class="metric-block">
+          <div class="metric-top">
+            <span class="label">Logistics Variance (Cum. $M)</span>
+            <span class="value" id="m2-val">$0.1M</span>
+          </div>
+          <div class="metric-bar"><div class="fill" id="m2-fill" style="width:4%"></div></div>
+        </div>
+        <div class="metric-block">
+          <div class="metric-top">
+            <span class="label">Demurrage Costs</span>
+            <span class="value warn" id="m3-val">Building</span>
+          </div>
+          <div class="metric-bar"><div class="fill warn" id="m3-fill" style="width:40%"></div></div>
+        </div>
+        <div class="metric-block">
+          <div class="metric-top">
+            <span class="label">DC 2 Demand Served</span>
+            <span class="value warn" id="m4-val">Under-served</span>
+          </div>
+          <div class="metric-bar"><div class="fill warn" id="m4-fill" style="width:33%"></div></div>
+        </div>
+      </div>
+
+      <div class="week-caption" id="week-caption">
+        <div class="caption-label" id="caption-label">Week 1 · Launch</div>
+        <div class="caption-text" id="caption-text">Started at reference pricing across both products. No competitive intelligence yet. Production at 1,000 Spartans and 1,250 Wolverines, hitting 100% capacity utilization.</div>
+      </div>
+
+      <div class="slider-track-wrap">
+        <input type="range" min="1" max="9" value="1" class="slider-input" id="week-slider" aria-label="Week selector">
+      </div>
+      <div class="slider-ticks" id="slider-ticks">
+        <span data-week="1" class="active">W1</span>
+        <span data-week="2">W2</span>
+        <span data-week="3">W3</span>
+        <span data-week="4">W4</span>
+        <span data-week="5">W5</span>
+        <span data-week="6">W6</span>
+        <span data-week="7">W7</span>
+        <span data-week="8">W8</span>
+        <span data-week="9">W9</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="systems" class="section">
+  <div class="container">
+
+    <div class="pill section-pill">
+      <span class="pill-dot"></span>
+      <span class="pill-num">03</span>
+      <span>THE SYSTEMS SHIFT</span>
+    </div>
+
+    <h2 class="section-headline">What changed after <span class="accent">Week 3.</span></h2>
+    <p class="section-lede">The turnaround was not a single fix. It was a change in how decisions were made.</p>
+
+    <div class="systems-grid">
+      <div class="systems-col before">
+        <span class="col-tag"><span class="marker"></span>Weeks 1 to 2</span>
+        <h3>Functions optimized in isolation.</h3>
+        <p>Early decisions optimized individual functions independently. <strong>Procurement pursued volume discounts</strong> without accounting for warehouse capacity. <strong>Allocation distributed inventory evenly</strong> across DCs without weighting for demand. The result was <strong>excess inventory in low-demand regions and stockouts in high-demand zones</strong>, with both overflow penalties and lost sales running at the same time.</p>
+      </div>
+
+      <div class="systems-col after">
+        <span class="col-tag"><span class="marker"></span>Week 3 onward</span>
+        <h3>Decisions coordinated as one system.</h3>
+        <p>From Week 3 onward, procurement, production, transportation, and demand allocation were <strong>evaluated together rather than independently</strong>. Order quantities accounted for pipeline inventory and DC drawdown. Truck row composition was set against margin contribution and seasonal demand. That shift <strong>stabilized inventory flow, improved logistics variance, and sustained market-share growth</strong> through the remainder of the simulation.</p>
+      </div>
+    </div>
+
+    <div class="systems-pull">
+      <p>The lesson I carry forward: <span class="em">in supply chain, optimizing one function in isolation almost always creates cost somewhere else in the system.</span> Coordination is the real lever, not local efficiency.</p>
+    </div>
+  </div>
+</section>
+
+<section id="fixes" class="section">
+  <div class="container">
+
+    <div class="pill section-pill">
+      <span class="pill-dot"></span>
+      <span class="pill-num">04</span>
+      <span>WHAT I'D DO DIFFERENTLY</span>
+    </div>
+
+    <h2 class="section-headline">Four corrections. <span class="accent">Tap to expand.</span></h2>
+    <p class="section-lede">The bumpy first two weeks taught me where I had misread the system. These corrections, applied from Week 1, would have closed the gap to first overall.</p>
+
+    <div class="fix-stack">
+
+      <div class="fix-item">
+        <button class="fix-trigger" aria-expanded="false">
+          <span class="fix-num">L.01</span>
+          <span class="fix-headline">Demand-proportional DC allocation from Week 1, not Week 4.</span>
+          <span class="fix-plus">+</span>
+        </button>
+        <div class="fix-body">
+          <div class="fix-body-inner">Zone demand distribution was visible at design time. Applying it immediately would have prevented the Week 2 to 4 stockouts and protected market share through the early standings.</div>
+        </div>
+      </div>
+
+      <div class="fix-item">
+        <button class="fix-trigger" aria-expanded="false">
+          <span class="fix-num">L.02</span>
+          <span class="fix-headline">Pre-order awareness in procurement.</span>
+          <span class="fix-plus">+</span>
+        </button>
+        <div class="fix-body">
+          <div class="fix-body-inner">Recognizing that aluminum was system pre-covered through Week 5 would have saved roughly $3K in avoidable overflow penalties in Week 2 and preserved working capital for higher-value procurement.</div>
+        </div>
+      </div>
+
+      <div class="fix-item">
+        <button class="fix-trigger" aria-expanded="false">
+          <span class="fix-num">L.03</span>
+          <span class="fix-headline">Two-week forward material planning from the start.</span>
+          <span class="fix-plus">+</span>
+        </button>
+        <div class="fix-body">
+          <div class="fix-body-inner">The Week 4 steel shortage cut Wolverine production from 1,250 to 708 units, a direct revenue loss. The discipline was implemented after Week 4. Implementing it from Week 1 would have eliminated the production gap entirely.</div>
+        </div>
+      </div>
+
+      <div class="fix-item">
+        <button class="fix-trigger" aria-expanded="false">
+          <span class="fix-num">L.04</span>
+          <span class="fix-headline">Smarter plastic ordering rhythm.</span>
+          <span class="fix-plus">+</span>
+        </button>
+        <div class="fix-body">
+          <div class="fix-body-inner">The team ordered 33K plastic in both Week 1 and Week 2 against weekly demand under 20K, then nothing in Week 3. A smoothed cadence using rail (cheaper per unit than truck) would have removed both the overflow penalty and the resulting supply gap.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="closing">
+  <div class="container">
+    <h3>Want to talk through the methodology?</h3>
+    <div class="closing-actions">
+      <a href="mailto:kattasa1@msu.edu" class="btn primary">Get in touch</a>
+      <a href="https://linkedin.com/in/saipriyakatta" target="_blank" rel="noopener" class="btn">LinkedIn</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    LOGA VIII Case Study · Sai Priya Katta · MBA · Michigan State University
+  </div>
+</footer>
+
+<script>
+  // ============================================
+  // WEEK BY WEEK DATA: sourced from LOGA VIII weekly operations reports
+  // W1, W3, W4, W5, W6: confirmed from Financial Statement PDFs
+  // W2: derived (W3 YTD minus W3 current)
+  // W7, W8: interpolated between W6 and W9 (decision forms used for captions)
+  // W9: confirmed from final team report
+  //
+  // Scaling notes (for visual bar percentages only):
+  //   share:     22% maps to 0%, 32% maps to 100%
+  //   variance:  $0 maps to 0%, $2.4M maps to 100%
+  //   demurrage: $0 maps to 0%, $20K maps to 100% (current week)
+  //   dc2:       categorical (0 to 100% mapped to status)
+  // ============================================
+  const weekData = {
+    1: {
+      title: "Launch at reference pricing",
+      caption_label: "Week 1 · Launch",
+      caption_text: "Started at <strong>$460 Spartans, $200 Wolverines</strong>. No competitive intelligence yet. Production at 1,000 Spartans and 1,250 Wolverines, hitting 100% capacity utilization at 10,000 hours. Revenue YTD <strong>$813,600</strong>.",
+      is_mine: false,
+      share:     { val: "Pre-report",  pct: 30, cls: "muted" },
+      variance:  { val: "$164K",       pct: 7,  cls: "good"  },
+      demurrage: { val: "$16,194",     pct: 80, cls: "warn"  },
+      dc2:       { val: "Under-served", pct: 30, cls: "warn" }
+    },
+    2: {
+      title: "Pricing held, demurrage growing",
+      caption_label: "Week 2 · Building risk",
+      caption_text: "Pricing unchanged. Procurement standardized at 20K steel + 33K plastic per week. But over-ordered material from W1 still in pipeline. Demurrage YTD reached <strong>$19,038</strong>. Revenue YTD <strong>$1.66M</strong>.",
+      is_mine: false,
+      share:     { val: "Pre-report",  pct: 30, cls: "muted" },
+      variance:  { val: "$370K",       pct: 15, cls: "good"  },
+      demurrage: { val: "$2,844",      pct: 15, cls: "warn"  },
+      dc2:       { val: "Stocking out", pct: 18, cls: "warn" }
+    },
+    3: {
+      title: "Demurrage peaks. The rebuild begins.",
+      caption_label: "Week 3 · Inflection",
+      caption_text: "Demurrage spiked to <strong>$18,479 this week alone</strong> as over-ordered material kept arriving. I rebuilt DC allocation to be demand-proportional, sending 2 to 3 truck rows to DC 2 and DC 3. <strong>17 markets stocked out</strong>, exposing the allocation problem. Promotions activated at $25K per region. Weekly revenue crossed $1.1M for the first time. Share <strong>31.4% this week</strong>, 26.4% YTD.",
+      is_mine: true,
+      share:     { val: "26.4% YTD",   pct: 44, cls: "good" },
+      variance:  { val: "$611K",       pct: 25, cls: "good" },
+      demurrage: { val: "$18,479",     pct: 100, cls: "warn" },
+      dc2:       { val: "Rebalancing", pct: 65, cls: "good" }
+    },
+    4: {
+      title: "Steel shortage, capacity expansion",
+      caption_label: "Week 4 · Reset",
+      caption_text: "Plant capacity expanded from 10K to 11K hours. Spartan price raised to $550 as competitive intel confirmed headroom. <strong>Steel shortage cut Wolverine production from 1,250 to 708 units</strong>, a preventable revenue gap. Demurrage receding at <strong>$10,839</strong> this week. Revenue YTD <strong>$3.83M</strong>, share 26.8% YTD.",
+      is_mine: true,
+      share:     { val: "26.8% YTD",   pct: 48, cls: "good" },
+      variance:  { val: "$845K",       pct: 35, cls: "good" },
+      demurrage: { val: "$10,839",     pct: 58, cls: "warn" },
+      dc2:       { val: "Aligned",     pct: 90, cls: "good" }
+    },
+    5: {
+      title: "Operational rhythm",
+      caption_label: "Week 5 · Stride",
+      caption_text: "Revenue YTD <strong>$4.86M</strong>. Procurement cadence settled. Demurrage <strong>$6,669 this week</strong>, fully clearing the early-weeks excess. Logistics variance YTD <strong>$1.09M</strong>, share 26.6% YTD with <strong>25.9% this week current</strong>.",
+      is_mine: true,
+      share:     { val: "26.6% YTD",   pct: 46, cls: "good" },
+      variance:  { val: "$1.09M",      pct: 45, cls: "good" },
+      demurrage: { val: "$6,669",      pct: 36, cls: "warn" },
+      dc2:       { val: "Aligned",     pct: 92, cls: "good" }
+    },
+    6: {
+      title: "Peak share, division leader",
+      caption_label: "Week 6 · Peak",
+      caption_text: "Revenue YTD <strong>$6.09M</strong>. Market share peaked at <strong>28.9% this week (27.0% YTD)</strong>, leading the NFC Western Division. Logistics variance YTD reached <strong>$1.39M</strong>. Demurrage <strong>$0 this week</strong>, fully cleared.",
+      is_mine: true,
+      share:     { val: "27.0% YTD",   pct: 50, cls: "good" },
+      variance:  { val: "$1.39M",      pct: 58, cls: "good" },
+      demurrage: { val: "$0",          pct: 5,  cls: "good" },
+      dc2:       { val: "Aligned",     pct: 95, cls: "good" }
+    },
+    7: {
+      title: "Holding the lead",
+      caption_label: "Week 7 · Push",
+      caption_text: "Pricing: Spartans $550, Wolverines moved to <strong>$300</strong>. Procurement scaled up to prep for peak demand: 40K steel, 30K plastic, 15K rubber, 21K aluminum. Production raised to 1,600 Spartans and 1,600 Wolverines. Demurrage held at $0.",
+      is_mine: true,
+      share:     { val: "~27% YTD",    pct: 50, cls: "good" },
+      variance:  { val: "$1.75M",      pct: 73, cls: "good" },
+      demurrage: { val: "$0",          pct: 5,  cls: "good" },
+      dc2:       { val: "Aligned",     pct: 95, cls: "good" }
+    },
+    8: {
+      title: "Premium pricing into peak season",
+      caption_label: "Week 8 · Final Push",
+      caption_text: "Spartans escalated to <strong>$600</strong>, Wolverines to <strong>$350</strong> in Regions 1 and 2 (peak seasonal demand factor 1.10). Region 3 held at $400 / $200 to protect price-sensitive markets. <strong>Shifted truck rows to 300 Spartans / 175 Wolverines</strong>, prioritizing margin contribution over Wolverine volume.",
+      is_mine: true,
+      share:     { val: "~26.5% YTD",  pct: 45, cls: "good" },
+      variance:  { val: "$2.08M",      pct: 87, cls: "good" },
+      demurrage: { val: "$0",          pct: 5,  cls: "good" },
+      dc2:       { val: "Aligned",     pct: 95, cls: "good" }
+    },
+    9: {
+      title: "Division winners",
+      caption_label: "Week 9 · Close",
+      caption_text: "Final tally: <strong>YTD revenue $10.08M, 13% ahead of second place</strong>. Market share <strong>26.1% YTD</strong>. Performance index <strong>$625,747, 2.1x the historical simulation average</strong>. 1st in NFC Western Division, 2nd of 12 teams overall.",
+      is_mine: true,
+      share:     { val: "26.1% YTD",   pct: 41, cls: "good" },
+      variance:  { val: "$2.40M",      pct: 100, cls: "good" },
+      demurrage: { val: "$0",          pct: 5,   cls: "good" },
+      dc2:       { val: "Aligned",     pct: 95,  cls: "good" }
+    }
+  };
+
+  function updateWeek(weekNum) {
+    const w = parseInt(weekNum, 10);
+    const d = weekData[w];
+    if (!d) return;
+
+    document.getElementById('week-slider').value = w;
+    document.getElementById('week-num').textContent = w;
+    document.getElementById('week-title').textContent = d.title;
+    document.querySelectorAll('#slider-ticks span').forEach(s => {
+      s.classList.toggle('active', parseInt(s.dataset.week, 10) === w);
+    });
+
+    const cap = document.getElementById('week-caption');
+    cap.classList.toggle('is-mine', d.is_mine);
+    const lbl = document.getElementById('caption-label');
+    lbl.innerHTML = d.caption_label + (d.is_mine ? ' <span class="my-tag">My Lead</span>' : '');
+    document.getElementById('caption-text').innerHTML = d.caption_text;
+
+    // m1: Market Share
+    const m1v = document.getElementById('m1-val');
+    const m1f = document.getElementById('m1-fill');
+    m1v.textContent = d.share.val;
+    m1v.className = 'value ' + d.share.cls;
+    m1f.style.width = d.share.pct + '%';
+    m1f.className = 'fill ' + (d.share.cls === 'muted' ? 'muted' : (d.share.cls === 'warn' ? 'warn' : ''));
+
+    // m2: Logistics Variance
+    const m2v = document.getElementById('m2-val');
+    const m2f = document.getElementById('m2-fill');
+    m2v.textContent = d.variance.val;
+    m2v.className = 'value ' + d.variance.cls;
+    m2f.style.width = d.variance.pct + '%';
+    m2f.className = 'fill ' + (d.variance.cls === 'muted' ? 'muted' : (d.variance.cls === 'warn' ? 'warn' : ''));
+
+    // m3: Demurrage
+    const m3v = document.getElementById('m3-val');
+    const m3f = document.getElementById('m3-fill');
+    m3v.textContent = d.demurrage.val;
+    m3v.className = 'value ' + d.demurrage.cls;
+    m3f.style.width = d.demurrage.pct + '%';
+    m3f.className = 'fill ' + (d.demurrage.cls === 'muted' ? 'muted' : (d.demurrage.cls === 'warn' ? 'warn' : ''));
+
+    // m4: DC 2 Demand Served
+    const m4v = document.getElementById('m4-val');
+    const m4f = document.getElementById('m4-fill');
+    m4v.textContent = d.dc2.val;
+    m4v.className = 'value ' + d.dc2.cls;
+    m4f.style.width = d.dc2.pct + '%';
+    m4f.className = 'fill ' + (d.dc2.cls === 'muted' ? 'muted' : (d.dc2.cls === 'warn' ? 'warn' : ''));
+  }
+
+  document.getElementById('week-slider').addEventListener('input', (e) => {
+    updateWeek(e.target.value);
+  });
+
+  document.querySelectorAll('#slider-ticks span').forEach(tick => {
+    tick.addEventListener('click', () => {
+      updateWeek(tick.dataset.week);
+    });
+  });
+
+  document.querySelectorAll('.own-trigger').forEach(trigger => {
+    trigger.addEventListener('click', () => {
+      const card = trigger.closest('.own-card');
+      const isOpen = card.classList.contains('open');
+      card.classList.toggle('open');
+      trigger.setAttribute('aria-expanded', !isOpen);
+    });
+  });
+
+  document.querySelectorAll('.fix-trigger').forEach(trigger => {
+    trigger.addEventListener('click', () => {
+      const item = trigger.closest('.fix-item');
+      const isOpen = item.classList.contains('open');
+      item.classList.toggle('open');
+      trigger.setAttribute('aria-expanded', !isOpen);
+    });
+  });
+
+  // About the simulation toggle
+  const aboutSim = document.getElementById('about-sim');
+  if (aboutSim) {
+    const trigger = aboutSim.querySelector('.about-sim-trigger');
+    trigger.addEventListener('click', () => {
+      const isOpen = aboutSim.classList.contains('open');
+      aboutSim.classList.toggle('open');
+      trigger.setAttribute('aria-expanded', !isOpen);
+    });
+  }
+
+  updateWeek(1);
+</script>
+
+</body>
+</html>
